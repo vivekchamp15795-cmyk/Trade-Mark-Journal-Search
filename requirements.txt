@@ -1,0 +1,3 @@
+Pillow>=11,<13
+# Reads names in logos that Tesseract misses. 1.2.3 is the version that installs on Python 3.13.
+rapidocr-onnxruntime==1.2.3

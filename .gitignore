@@ -1,0 +1,6 @@
+# Journal data is never committed: git history would keep expired journals forever.
+/data/
+/dist/
+node_modules/
+__pycache__/
+*.pdf
