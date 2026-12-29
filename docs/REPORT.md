@@ -5,7 +5,7 @@
 1. The site studied (search.youriplawyer.in) is a fast, free search of recent Trade Marks Journals that runs inside the visitor's browser.
 2. Its strength is clarity: one question, one box, and each result says why it is close and by when to oppose it.
 3. The new site, **Oppose By** (a working name), narrows this to one job: only journals whose opposition window is open.
-4. When a window closes, the journal is deleted from the store, the live site, the caches and the visitor's browser.
+4. A closed journal is kept for three more days, then deleted from the store, the live site, the caches and the visitor's browser.
 5. It is already built in this repository. It costs nothing to run on GitHub, and Part 3 shows how to rebuild, change and publish it.
 
 Studied on 29 December 2026. **O** = observed directly. **I** = inferred. The site's robots.txt disallows `/api/` and `/orders/`, so those were blocked during the study. Signed-in features, e-mails and the reports they make were not seen.
@@ -163,13 +163,14 @@ The idea: **the deadline is the product.** The studied site ranks by likeness an
 |---|---|
 | Which journals | Those on the official list whose date plus four calendar months has not passed |
 | Last day | Included in full, Indian time |
-| Deletion | The first run after midnight, 00:07 |
+| Extra days | Kept 3 more days, marked "last date passed" |
+| Deletion | The first run after the third extra day, 00:07 |
 | Deleted from | store, pictures, search index, live site, caches, visitors' saved marks |
 | Registry site is down | Deletion still happens; nothing is lost from open journals |
 | Update is late | The browser hides the closed journal by itself |
 | New journal not loaded yet | The site names it under "Not searched" |
 
-Four months comes from section 21(1) of the Trade Marks Act 1999 and rule 42 of the Trade Marks Rules 2017. **Your decision:** when the last date falls on a day the Registry is closed, an opposition on the next working day may still be in time. The site does not work this out. `GRACE_DAYS` keeps journals a few days longer if you want that margin.
+Four months comes from section 21(1) of the Trade Marks Act 1999 and rule 42 of the Trade Marks Rules 2017. When the last date falls on a day the Registry is closed, an opposition on the next working day may still be in time. The site does not know the Registry's holidays, so it keeps each journal 3 extra days, as you chose. `GRACE_DAYS` changes this.
 
 ## Sitemap and wireframes
 
@@ -306,6 +307,7 @@ GitHub Actions runs it twice a day and publishes to GitHub Pages. No database, n
 - `data/` and `dist/` are generated and never committed
 
 ## The deletion rule: never break this
+- A journal is kept for 3 days after its last date (`GRACE_DAYS`), then deleted. The last date shown never moves.
 - One journal is one folder. Deleting it must remove its marks, pictures, index and details.
 - Never commit journal data or PDFs: git history would keep them for ever.
 - Purge runs before any network call, so a Registry outage cannot keep an old journal.
@@ -348,7 +350,8 @@ Check: every storage place has a deletion step. Fix: "You missed [place]. Add it
 ```text
 Write pipeline/deadline.py and its tests. A window is four calendar months from the
 publication date. 31 October gives 28 February, or 29 in a leap year. The journal is
-open through the whole last day in Indian time. Write the tests first and show them pass.
+open through the whole last day in Indian time, and is kept 3 more days in case the last
+date was a holiday. Write the tests first and show them pass.
 ```
 Check: 31 Aug 2026 gives 31 Dec 2026. Fix: "For [date] I expected [date]. Add that as a test, then fix it."
 
@@ -388,7 +391,7 @@ Write pipeline/store.py and build.py. One folder per journal. Purge runs first a
 network. dist/ is rebuilt from nothing. Test that after the last date no file name or
 manifest entry for that journal remains, and that purge works when the Registry is down.
 ```
-Check: run `python3 -m pipeline purge --today 2027-01-01` on a spare copy of `data/`, then `status`.
+Check: run `python3 -m pipeline purge --today 2027-01-04` on a spare copy of `data/`, then `status`.
 
 **M7. Design tokens and page shell**
 
@@ -458,7 +461,7 @@ Follow "Put it live" in the [README](../README.md): turn on Pages, run the workf
 # Checklist
 
 - [ ] Clear the name "Oppose By" or choose another
-- [ ] Decide whether you want `GRACE_DAYS`
+- [x] Decide the extra days: 3
 - [ ] Set Pages source to GitHub Actions
 - [ ] Run "Update open journals" until no journal is listed under "Not searched"
 - [ ] Compare ten marks with the official PDF
@@ -466,5 +469,5 @@ Follow "Put it live" in the [README](../README.md): turn on Pages, run the workf
 - [ ] Open the site on a phone
 - [ ] Have the disclaimer and privacy text reviewed
 - [ ] Set `SITE_ON` to `true`
-- [ ] After the next closing date, check that the journal is gone
+- [ ] On 4 January 2027, check that journal 2276 is gone
 - [ ] Optional: connect your own domain

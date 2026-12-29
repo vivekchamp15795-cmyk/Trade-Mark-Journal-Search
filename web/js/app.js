@@ -47,7 +47,7 @@ const thumb = (r) => r.pic
   : `<span class="pic word">${esc(r.name || "No picture")}</span>`;
 const title = (r) => esc(r.name) || "Name not readable, see picture";
 const classes = (c) => (c.length > 1 ? "Classes " : "Class ") + c.join(", ");
-const count = (iso) => { const n = daysLeft(iso, TODAY); return `<div class="left ${urgency(n)}"><b>${n}</b><span>${n === 1 ? "day" : "days"} left</span></div>`; };
+const count = (iso) => { const n = daysLeft(iso, TODAY); if (n < 0) return `<div class="left now"><strong>Date passed</strong></div>`; return `<div class="left ${urgency(n)}"><b>${n}</b><span>${n === 1 ? "day" : "days"} left</span></div>`; };
 const isSaved = (app) => db.get("saved", []).some((s) => s.app === app);
 const closeness = (r) => r.score ? `<span class="score">Closeness <b>${r.score}</b>${r.sound != null ? ` <small>sound ${r.sound}, spelling ${r.look}</small>` : ""}</span>` : "";
 
@@ -77,6 +77,10 @@ const gaps = () => {
   const all = [...missing, ...info.failed].sort();
   return all.length ? `<p class="alert">Not searched: open ${all.length > 1 ? "journals" : "journal"} ${all.join(", ")}. ${missing.length ? `${all.length > 1 ? "They are" : "It is"} still being loaded into this site.` : "Reload the page to try again."}</p>` : "";
 };
+// Days a journal is kept after its last date, in case that date was a Registry holiday.
+const extra = () => (journals.length ? daysLeft(journals[0].last_day, journals[0].oppose_by) : 0);
+const kept = () => (extra() ? `kept for ${extra()} ${extra() === 1 ? "day" : "days"} after its last date, in case that date was a Registry holiday, and then deleted` : "deleted the day after its last date");
+const passed = (n) => (n < 0 ? `<p class="alert">The four months have ended. An opposition may still be in time only if the Registry was closed on the last date. Take advice before you act.</p>` : "");
 const covered = () => journals.length
   ? `${num(journals.reduce((n, j) => n + j.marks, 0))} marks in ${journals.length} open ${journals.length > 1 ? "journals" : "journal"}.`
   : "No journal is open on this site right now.";
@@ -101,7 +105,7 @@ const csvRow = (r) => [r.name, r.classes.join(" "), r.owner, r.app, r.no, r.page
 const pages = {
   async ""() {
     draw(`<section class="hero"><h1>Search the marks you can still oppose</h1>
-    <p class="lead">Only journals inside their four-month opposition window are here. When a window closes, that journal is deleted.</p>
+    <p class="lead">Only journals inside their four-month opposition window are here. Each one is ${kept()}.</p>
     ${searchBox("", "name", true)}${gaps()}<p class="note">${covered()} Your search stays in your browser.</p></section>
     <section><h2>Open windows, soonest to close first</h2>${strip()}</section>`);
     wireSearch();
@@ -168,7 +172,7 @@ const pages = {
     const row = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "");
     const list = goods.split(/(?=Class \d{1,2}: )/).map((g) => `<p>${esc(g)}</p>`).join("");
     draw(`<article class="detail"><div class="sheet">${thumb(r)}</div><div>
-      <h1>${title(r)}</h1><p class="deadline ${urgency(n)}"><b>Oppose by ${fmt(r.oppose_by)}</b> ${leftText(n)}</p>
+      <h1>${title(r)}</h1><p class="deadline ${urgency(n)}"><b>Oppose by ${fmt(r.oppose_by)}</b> ${leftText(n)}</p>${passed(n)}
       <p class="note">Four months from the Journal date. Confirm the date before relying on it.${r.read ? " The name was read from the picture by software and may be incomplete." : ""}</p>
       <div class="acts"><form action="https://search.ipindia.gov.in/IPOJournal/Journal/ViewJournal" method="post" target="_blank" rel="noopener"><input type="hidden" name="FileName" value="${esc(file_name)}"><button>Open official Journal</button></form>
       <button type="button" class="quiet" id="save">${isSaved(r.app) ? "Remove from saved" : "Save"}</button><button type="button" class="quiet" id="ics">Add date to calendar</button></div>
@@ -219,7 +223,7 @@ const pages = {
   },
 
   async journals() {
-    draw(`<h1>Open journals</h1><p class="lead">${covered()} Each one is deleted the day after its last date.${checked ? ` Official list last checked on ${fmt(checked)}.` : ""}</p>${gaps()}
+    draw(`<h1>Open journals</h1><p class="lead">${covered()} Each one is ${kept()}.${checked ? ` Official list last checked on ${fmt(checked)}.` : ""}</p>${gaps()}
     ${journals.length ? `<div class="scroll"><table><thead><tr><th>Journal</th><th>Published</th><th>Last date to oppose</th><th>Left</th><th>Marks</th><th>Name read by software</th><th>Name not readable</th></tr></thead><tbody>${journals.map((j) =>
       `<tr><td><a href="#/search?j=${j.no}">${j.no}</a></td><td class="date-cell">${fmt(j.published)}</td><td class="date-cell">${fmt(j.oppose_by)}</td><td class="date-cell">${leftText(daysLeft(j.oppose_by, TODAY))}</td><td>${num(j.marks)}</td><td>${num(j.pictures - j.unnamed)}</td><td>${j.unnamed ? `<a href="#/search?j=${j.no}&by=unread">${num(j.unnamed)}</a>` : 0}</td></tr>`).join("")}</tbody></table></div>` : ""}`);
   },
@@ -234,7 +238,7 @@ const pages = {
 
   async about() {
     draw(`<article class="prose"><h1>About this search</h1>
-    <h2>What is here</h2><p>Every mark advertised in a Trade Marks Journal of India that is still inside its opposition window. The window is four calendar months from the date of the journal. A journal stays through the whole of its last day, Indian time. The next day its marks, pictures and index are deleted, and marks you saved from it are removed from your device.</p>
+    <h2>What is here</h2><p>Every mark advertised in a Trade Marks Journal of India that is still inside its opposition window. The window is four calendar months from the date of the journal. Each journal is ${kept()}. Its marks, pictures and index go, and marks you saved from it are removed from your device. In any extra days the site says that the last date has passed.</p>
     <h2>What it cannot tell you</h2><p>Marks in closed journals, marks waiting for examination and registered marks are not here. Finding nothing does not mean a name is free. If the last date falls on a day the Registry is closed, or the law gives a different date in your case, take advice: this site only counts four months.</p>
     <h2>Names in pictures</h2><p>More than half of all marks are pictures. Software reads the words in them and sometimes reads only part, or nothing. Use “Only pictures with no readable name” in Filters to look through the rest yourself.</p>
     <h2>How closeness is worked out</h2><p>Your name is compared with the whole mark and with each part of it, by spelling and by sound. The stronger likeness counts for 60 per cent and the weaker for 40. A mark that holds your whole name is moved up. The number sorts the list. It is not a legal opinion on similarity.</p>

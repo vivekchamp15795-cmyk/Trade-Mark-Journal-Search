@@ -17,7 +17,7 @@ export function fmt(iso) {
   return `${+d} ${M[m - 1]} ${y}`;
 }
 export function leftText(n) {
-  return n < 0 ? "closed" : n === 0 ? "last day today" : n === 1 ? "1 day left" : `${n} days left`;
+  return n < 0 ? `last date passed ${-n} ${n === -1 ? "day" : "days"} ago` : n === 0 ? "last day today" : n === 1 ? "1 day left" : `${n} days left`;
 }
 export function urgency(n) {
   return n <= 7 ? "now" : n <= 30 ? "soon" : "calm";

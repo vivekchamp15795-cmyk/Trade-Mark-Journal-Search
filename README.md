@@ -1,7 +1,8 @@
 # Oppose By
 
 Search only the Indian Trade Marks Journals that can still be opposed. When a journal's
-four-month window closes, the journal is deleted from the site and from everything behind it.
+four-month window closes, the journal is kept for three more days and then deleted from the site
+and from everything behind it.
 
 The analysis, design blueprint and beginner's guide are in [docs/REPORT.md](docs/REPORT.md).
 
@@ -19,8 +20,9 @@ public repository after 60 days without a commit. The browser hides closed journ
 
 ## What happens when a window closes
 
-The last date is four calendar months from the journal's date. The journal stays through that day,
-Indian time. After midnight the next run removes it from:
+The last date is four calendar months from the journal's date. The journal stays through that day
+and three more, because a last date on a Registry holiday may move to the next working day. In those
+days the site says the last date has passed. After midnight, Indian time, the next run removes it from:
 
 | Place | How |
 |---|---|
@@ -28,10 +30,10 @@ Indian time. After midnight the next run removes it from:
 | Official PDFs | already deleted as soon as they were read |
 | Live site | rebuilt from nothing without it |
 | GitHub caches and build files | older caches deleted; build files kept for one day |
-| Visitors' browsers | hidden at midnight, and saved marks from it removed on the next visit |
+| Visitors' browsers | hidden at that midnight, and saved marks from it removed on the next visit |
 
-To keep journals a little longer, for example when a last date falls on a Registry holiday, add the
-variable `GRACE_DAYS` (such as `3`) beside `SITE_ON`. The date shown does not change.
+To change the three days, add the variable `GRACE_DAYS` beside `SITE_ON` (`0` deletes the next day).
+The last date shown does not change.
 
 ## Run it on your computer
 

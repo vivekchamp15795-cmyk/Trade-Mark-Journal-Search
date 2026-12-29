@@ -2,7 +2,9 @@
 
 Rule: four calendar months from the journal's date of publication (Trade Marks
 Act 1999 s.21(1), Trade Marks Rules 2017 r.42). A journal stays on the site
-through the whole of its last day, Indian time, and is deleted the day after.
+through the whole of its last day, Indian time, and for GRACE_DAYS more, because a
+last date on a Registry holiday may move to the next working day. Then it is deleted.
+The extra days never change the last date that is shown.
 """
 import calendar
 import os
@@ -10,11 +12,12 @@ from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
 WINDOW_MONTHS = 4
+GRACE_DAYS = 3
 
 
 def grace_days() -> int:
-    """Extra days to keep a journal after its last date. Default: none."""
-    return max(0, int(os.environ.get("GRACE_DAYS") or 0))
+    """Extra days to keep a journal after its last date. The environment can override it."""
+    return max(0, int(os.environ.get("GRACE_DAYS") or GRACE_DAYS))
 
 
 def today_ist() -> date:

@@ -24,6 +24,7 @@ GitHub Actions runs it twice a day and publishes to GitHub Pages. No database, n
 - `data/` and `dist/` are generated and never committed
 
 ## The deletion rule: never break this
+- A journal is kept for 3 days after its last date (`GRACE_DAYS`), then deleted. The last date shown never moves.
 - One journal is one folder. Deleting it must remove its marks, pictures, index and details.
 - Never commit journal data or PDFs: git history would keep them for ever.
 - Purge runs before any network call, so a Registry outage cannot keep an old journal.

@@ -33,13 +33,14 @@ class Deadline(unittest.TestCase):
                           ((2026, 12, 28), (2027, 4, 28))]:
             self.assertEqual(oppose_by(date(*pub)), date(*last))
 
-    def test_open_through_the_last_day_only(self):
+    def test_kept_three_extra_days(self):
         pub = date(2026, 8, 31)
-        self.assertTrue(is_open(pub, date(2026, 12, 31)))
-        self.assertFalse(is_open(pub, date(2027, 1, 1)))
-        with mock.patch.dict(os.environ, GRACE_DAYS="2"):
-            self.assertTrue(is_open(pub, date(2027, 1, 2)))
-            self.assertFalse(is_open(pub, date(2027, 1, 3)))
+        with mock.patch.dict(os.environ, GRACE_DAYS=""):  # as GitHub sends an unset variable
+            self.assertTrue(is_open(pub, date(2027, 1, 3)))
+            self.assertFalse(is_open(pub, date(2027, 1, 4)))
+        with mock.patch.dict(os.environ, GRACE_DAYS="0"):
+            self.assertTrue(is_open(pub, date(2026, 12, 31)))
+            self.assertFalse(is_open(pub, date(2027, 1, 1)))
 
 
 class Purge(unittest.TestCase):
@@ -56,20 +57,20 @@ class Purge(unittest.TestCase):
     def test_expired_journal_leaves_store_and_site(self):
         build(self.root, WEB, self.dist, date(2026, 12, 31))
         self.assertEqual(self.built(), {"2276", "2293"})
-        self.assertEqual(store.purge(self.root, date(2026, 12, 31)), [])
-        self.assertEqual(store.purge(self.root, date(2027, 1, 1)), [2276])
-        build(self.root, WEB, self.dist, date(2027, 1, 1))
+        self.assertEqual(store.purge(self.root, date(2027, 1, 3)), [])
+        self.assertEqual(store.purge(self.root, date(2027, 1, 4)), [2276])
+        build(self.root, WEB, self.dist, date(2027, 1, 4))
         self.assertEqual(self.built(), {"2293"})
         left = [p for p in [*self.root.rglob("*"), *self.dist.rglob("*")] if "2276" in p.name]
         self.assertEqual(left, [])
         self.assertNotIn("2276", (self.dist / "data" / "manifest.json").read_text())
 
     def test_build_alone_never_publishes_a_closed_journal(self):
-        build(self.root, WEB, self.dist, date(2027, 1, 1))
+        build(self.root, WEB, self.dist, date(2027, 1, 4))
         self.assertEqual(self.built(), {"2293"})
 
     def test_purge_happens_when_the_registry_is_down(self):
-        args = ["pipeline", "update", "--data", str(self.root), "--dist", str(self.dist), "--today", "2027-01-01"]
+        args = ["pipeline", "update", "--data", str(self.root), "--dist", str(self.dist), "--today", "2027-01-04"]
         with mock.patch.object(source, "fetch_list", side_effect=RuntimeError("down")), \
                 mock.patch("sys.argv", args), mock.patch("sys.stdout"), mock.patch("sys.stderr"), \
                 mock.patch.dict(os.environ, GITHUB_OUTPUT=""):

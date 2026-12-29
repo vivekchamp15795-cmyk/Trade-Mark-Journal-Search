@@ -78,7 +78,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:620;padding:0 0 .5rem}
 .left{text-align:center;border-top:4px solid var(--calm);padding-top:.375rem;align-self:start;line-height:1.1}
 .left b{display:block;font-size:1.75rem;font-stretch:80%;font-variant-numeric:tabular-nums}
 .left span{font-size:.8125rem;color:var(--soft)}
-.left.now{border-color:var(--now)}.left.now b{color:var(--now)}
+.left strong{font-size:.875rem;color:var(--now)}.left.now{border-color:var(--now)}.left.now b{color:var(--now)}
 .left.soon{border-color:var(--soon)}.left.soon b{color:var(--soon)}
 .pic{display:block;width:100%;height:6rem;object-fit:contain;background:#fff;color:#10211f;border:1px solid var(--line);padding:.375rem}
 .pic.word{display:grid;place-items:center;text-align:center;font-weight:600;font-size:.875rem;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}
