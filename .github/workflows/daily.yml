@@ -7,6 +7,10 @@ on:
     - cron: "37 18 * * *"
     - cron: "37 8 * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: Start no new journal after this many minutes
+        default: "240"
 
 permissions:
   contents: read
@@ -51,7 +55,8 @@ jobs:
         id: run
         env:
           GRACE_DAYS: ${{ vars.GRACE_DAYS }}
-        run: python -m pipeline update --minutes 240
+          MINUTES: ${{ inputs.minutes || '240' }}
+        run: python -m pipeline update --minutes "$MINUTES"
       # A problem with one journal is reported in red, but the rest still goes live.
       - name: Save the store
         id: save
