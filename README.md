@@ -10,10 +10,11 @@ The analysis, design blueprint and beginner's guide are in [docs/REPORT.md](docs
 
 1. On GitHub, open this repository's **Settings > Pages** and set **Source** to **GitHub Actions**.
    Free GitHub accounts need the repository to be public for this.
-2. Open **Actions > Update open journals > Run workflow**. The first runs are long: they stop taking
-   new journals after four hours, and the next run carries on. The site says which journals are still missing.
-3. Open **Settings > Secrets and variables > Actions > Variables** and add `SITE_ON` = `true`.
-   From then on it runs by itself at 00:07 and 14:07 Indian time.
+2. That is all. The site updates by itself at 00:07 and 14:07 Indian time. The first runs are long: each
+   stops taking new journals after four hours, and the next one carries on. The site says which journals
+   are still missing. To start a run at once, open **Actions > Update open journals > Run workflow**.
+
+To pause the schedule, open **Settings > Secrets and variables > Actions > Variables** and add `SITE_ON` = `false`.
 
 GitHub runs schedules only from the default branch, often a few minutes late, and pauses them in a
 public repository after 60 days without a commit. The browser hides closed journals on its own in the meantime.
@@ -32,7 +33,7 @@ days the site says the last date has passed. After midnight, Indian time, the ne
 | GitHub caches and build files | older caches deleted; build files kept for one day |
 | Visitors' browsers | hidden at that midnight, and saved marks from it removed on the next visit |
 
-To change the three days, add the variable `GRACE_DAYS` beside `SITE_ON` (`0` deletes the next day).
+To change the three days, add the variable `GRACE_DAYS` in the same place (`0` deletes the next day).
 The last date shown does not change.
 
 ## Run it on your computer

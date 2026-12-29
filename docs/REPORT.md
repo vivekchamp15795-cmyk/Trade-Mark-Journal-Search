@@ -454,7 +454,7 @@ Check: the first run is green or names the journal that failed.
 
 ## 6. Deployment
 
-Follow "Put it live" in the [README](../README.md): turn on Pages, run the workflow, then set `SITE_ON`. The cost is nil for a public repository. A private one needs a paid GitHub plan for Pages, and the first load can use up the free Actions minutes.
+Follow "Put it live" in the [README](../README.md): turn on Pages. The schedule then runs by itself. The cost is nil for a public repository. A private one needs a paid GitHub plan for Pages, and the first load can use up the free Actions minutes.
 
 ---
 
@@ -463,11 +463,10 @@ Follow "Put it live" in the [README](../README.md): turn on Pages, run the workf
 - [ ] Clear the name "Oppose By" or choose another
 - [x] Decide the extra days: 3
 - [ ] Set Pages source to GitHub Actions
-- [ ] Run "Update open journals" until no journal is listed under "Not searched"
+- [ ] Wait until no journal is listed under "Not searched"
 - [ ] Compare ten marks with the official PDF
 - [ ] Search five marks you know
 - [ ] Open the site on a phone
 - [ ] Have the disclaimer and privacy text reviewed
-- [ ] Set `SITE_ON` to `true`
 - [ ] On 4 January 2027, check that journal 2276 is gone
 - [ ] Optional: connect your own domain
